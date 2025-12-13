@@ -1,0 +1,48 @@
+import 'package:hive/hive.dart';
+import 'package:uuid/uuid.dart';
+
+part 'goal_model.g.dart';
+
+@HiveType(typeId: 3)
+class GoalModel extends HiveObject {
+  @HiveField(0)
+  final String id;
+
+  @HiveField(1)
+  final String title;
+
+  @HiveField(2)
+  double targetValue; // Goals might change? Let's keep target mutable too if needed, but error was currentValue
+
+  @HiveField(3)
+  double currentValue;
+
+  @HiveField(4)
+  bool isCompleted;
+
+  @HiveField(5)
+  bool isSynced;
+
+  GoalModel({
+    required this.id,
+    required this.title,
+    required this.targetValue,
+    required this.currentValue,
+    this.isCompleted = false,
+    this.isSynced = false,
+  });
+
+  factory GoalModel.create({
+    required String title,
+    required double targetValue,
+  }) {
+    return GoalModel(
+      id: const Uuid().v4(),
+      title: title,
+      targetValue: targetValue,
+      currentValue: 0.0,
+      isCompleted: false,
+      isSynced: false,
+    );
+  }
+}
