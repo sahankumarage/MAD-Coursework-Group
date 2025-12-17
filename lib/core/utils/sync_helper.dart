@@ -1,13 +1,12 @@
 import 'package:fitlife_pro/core/network/network_info.dart';
-import 'package:fitlife_pro/core/services/firestore_service.dart';
+
 import 'package:fitlife_pro/core/services/hive_service.dart';
 
 class SyncHelper {
   final NetworkInfo _networkInfo;
-  final FirestoreService _firestoreService;
   final HiveService _hiveService;
 
-  SyncHelper(this._networkInfo, this._firestoreService, this._hiveService);
+  SyncHelper(this._networkInfo, this._hiveService);
 
   Future<void> syncData() async {
     if (await _networkInfo.isConnected) {

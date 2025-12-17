@@ -1,14 +1,15 @@
 import 'package:fitlife_pro/features/workout/data/models/workout_model.dart';
 import 'package:fitlife_pro/features/workout/data/repositories/workout_repository.dart';
 import 'package:fitlife_pro/core/services/hive_service.dart';
-import 'package:fitlife_pro/core/services/firestore_service.dart';
+import 'package:fitlife_pro/core/services/api_service.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Repository Provider
 final workoutRepositoryProvider = Provider<WorkoutRepository>((ref) {
   final hiveService = HiveService();
-  final firestoreService = FirestoreService();
-  return WorkoutRepository(hiveService, firestoreService);
+  final apiService = ApiService();
+  return WorkoutRepository(hiveService, apiService);
 });
 
 // Workout List Notifier

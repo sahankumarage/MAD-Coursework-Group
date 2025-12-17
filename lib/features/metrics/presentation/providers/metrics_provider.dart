@@ -1,14 +1,15 @@
 import 'package:fitlife_pro/features/metrics/data/models/metrics_model.dart';
 import 'package:fitlife_pro/features/metrics/data/repositories/metrics_repository.dart';
 import 'package:fitlife_pro/core/services/hive_service.dart';
-import 'package:fitlife_pro/core/services/firestore_service.dart';
+import 'package:fitlife_pro/core/services/api_service.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Repository Provider
 final metricsRepositoryProvider = Provider<MetricsRepository>((ref) {
   final hiveService = HiveService();
-  final firestoreService = FirestoreService();
-  return MetricsRepository(hiveService, firestoreService);
+  final apiService = ApiService();
+  return MetricsRepository(hiveService, apiService);
 });
 
 // Metrics List Notifier

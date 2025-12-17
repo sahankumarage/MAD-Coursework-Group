@@ -41,4 +41,22 @@ class MealModel extends HiveObject {
       isSynced: false,
     );
   }
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'calories': calories,
+      'date': date.toIso8601String(),
+    };
+  }
+
+  factory MealModel.fromMap(Map<String, dynamic> map) {
+    return MealModel(
+      id: map['id'],
+      name: map['name'],
+      calories: map['calories'],
+      date: DateTime.parse(map['date']),
+      isSynced: true,
+    );
+  }
 }

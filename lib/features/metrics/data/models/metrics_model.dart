@@ -47,4 +47,24 @@ class MetricsModel extends HiveObject {
       isSynced: false,
     );
   }
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'weight': weight,
+      'bmi': bmi,
+      'bodyFatPercentage': bodyFatPercentage,
+      'date': date.toIso8601String(),
+    };
+  }
+
+  factory MetricsModel.fromMap(Map<String, dynamic> map) {
+    return MetricsModel(
+      id: map['id'],
+      weight: (map['weight'] as num).toDouble(),
+      bmi: (map['bmi'] as num).toDouble(),
+      bodyFatPercentage: (map['bodyFatPercentage'] as num).toDouble(),
+      date: DateTime.parse(map['date']),
+      isSynced: true,
+    );
+  }
 }

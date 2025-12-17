@@ -1,14 +1,15 @@
 import 'package:fitlife_pro/features/goals/data/models/goal_model.dart';
 import 'package:fitlife_pro/features/goals/data/repositories/goal_repository.dart';
 import 'package:fitlife_pro/core/services/hive_service.dart';
-import 'package:fitlife_pro/core/services/firestore_service.dart';
+import 'package:fitlife_pro/core/services/api_service.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Repository Provider
 final goalRepositoryProvider = Provider<GoalRepository>((ref) {
   final hiveService = HiveService();
-  final firestoreService = FirestoreService();
-  return GoalRepository(hiveService, firestoreService);
+  final apiService = ApiService();
+  return GoalRepository(hiveService, apiService);
 });
 
 // Goal List Notifier

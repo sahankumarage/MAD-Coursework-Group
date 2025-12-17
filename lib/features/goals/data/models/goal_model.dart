@@ -45,4 +45,24 @@ class GoalModel extends HiveObject {
       isSynced: false,
     );
   }
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'targetValue': targetValue,
+      'currentValue': currentValue,
+      'isCompleted': isCompleted,
+    };
+  }
+
+  factory GoalModel.fromMap(Map<String, dynamic> map) {
+    return GoalModel(
+      id: map['id'],
+      title: map['title'],
+      targetValue: (map['targetValue'] as num).toDouble(),
+      currentValue: (map['currentValue'] as num).toDouble(),
+      isCompleted: map['isCompleted'] ?? false,
+      isSynced: true,
+    );
+  }
 }

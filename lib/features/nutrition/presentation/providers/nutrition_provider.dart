@@ -1,14 +1,15 @@
 import 'package:fitlife_pro/features/nutrition/data/models/meal_model.dart';
 import 'package:fitlife_pro/features/nutrition/data/repositories/nutrition_repository.dart';
 import 'package:fitlife_pro/core/services/hive_service.dart';
-import 'package:fitlife_pro/core/services/firestore_service.dart';
+import 'package:fitlife_pro/core/services/api_service.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Repository Provider
 final nutritionRepositoryProvider = Provider<NutritionRepository>((ref) {
   final hiveService = HiveService();
-  final firestoreService = FirestoreService();
-  return NutritionRepository(hiveService, firestoreService);
+  final apiService = ApiService();
+  return NutritionRepository(hiveService, apiService);
 });
 
 // Meal List Notifier

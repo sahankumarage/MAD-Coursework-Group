@@ -1,4 +1,4 @@
-import 'package:firebase_core/firebase_core.dart';
+
 import 'package:fitlife_pro/core/services/hive_service.dart';
 import 'package:fitlife_pro/shared/themes/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -12,13 +12,7 @@ void main() async {
   // Initialize Hive
   await HiveService().init();
 
-  // Initialize Firebase
-  // Note: This requires google-services.json to be present in android/app
-  try {
-    await Firebase.initializeApp();
-  } catch (e) {
-    print("Firebase initialization failed (expected if google-services.json is missing): $e");
-  }
+  // Firebase removed in favor of custom Node.js Backend
 
   runApp(const ProviderScope(child: FitLifeProApp()));
 }
