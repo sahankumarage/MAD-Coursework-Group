@@ -255,7 +255,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       );
 
       // Save to Hive
-      final box = await HiveService().openBox<UserProfileModel>('user_profile');
+      final box = await HiveService().openBox<UserProfileModel>('user_profile_v2');
       await box.put('current_user', profile);
 
       // Generate Data
