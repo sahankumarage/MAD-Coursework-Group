@@ -2,6 +2,7 @@ import 'package:fitlife_pro/features/metrics/data/models/metrics_model.dart';
 import 'package:fitlife_pro/features/metrics/data/repositories/metrics_repository.dart';
 import 'package:fitlife_pro/core/services/hive_service.dart';
 import 'package:fitlife_pro/core/services/api_service.dart';
+import 'package:fitlife_pro/core/providers/condition_provider.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,25 +15,27 @@ final metricsRepositoryProvider = Provider<MetricsRepository>((ref) {
 
 // Metrics List Notifier
 class MetricsListNotifier extends Notifier<List<MetricsModel>> {
-  late final MetricsRepository _repository;
+  late MetricsRepository _repository;
 
   @override
   List<MetricsModel> build() {
     _repository = ref.read(metricsRepositoryProvider);
-    _loadMetrics();
+    final condition = ref.watch(conditionProvider);
+    _loadMetrics(condition);
     return [];
   }
 
-  Future<void> _loadMetrics() async {
+  Future<void> _loadMetrics(String condition) async {
     await _repository.init();
-    final metrics = await _repository.getMetrics();
+    final metrics = await _repository.getMetrics(condition);
     state = metrics;
   }
 
   Future<void> addMetric(MetricsModel metric) async {
     await _repository.addMetric(metric);
     // Reload to sort
-    final metrics = await _repository.getMetrics();
+    final currentCondition = ref.read(conditionProvider);
+    final metrics = await _repository.getMetrics(currentCondition);
     state = metrics;
   }
 

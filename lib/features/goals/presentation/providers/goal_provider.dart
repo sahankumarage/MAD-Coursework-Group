@@ -2,6 +2,7 @@ import 'package:fitlife_pro/features/goals/data/models/goal_model.dart';
 import 'package:fitlife_pro/features/goals/data/repositories/goal_repository.dart';
 import 'package:fitlife_pro/core/services/hive_service.dart';
 import 'package:fitlife_pro/core/services/api_service.dart';
+import 'package:fitlife_pro/core/providers/condition_provider.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,24 +15,28 @@ final goalRepositoryProvider = Provider<GoalRepository>((ref) {
 
 // Goal List Notifier
 class GoalListNotifier extends Notifier<List<GoalModel>> {
-  late final GoalRepository _repository;
+  late GoalRepository _repository;
 
   @override
   List<GoalModel> build() {
      _repository = ref.read(goalRepositoryProvider);
-     _loadGoals();
+     final condition = ref.watch(conditionProvider);
+     _loadGoals(condition);
      return [];
   }
 
-  Future<void> _loadGoals() async {
+  Future<void> _loadGoals(String condition) async {
     await _repository.init();
-    final goals = await _repository.getGoals();
+    final goals = await _repository.getGoals(condition);
     state = goals;
   }
 
   Future<void> addGoal(GoalModel goal) async {
     await _repository.addGoal(goal);
-    state = [...state, goal];
+    final currentCondition = ref.read(conditionProvider);
+    if (goal.condition == currentCondition) {
+      state = [...state, goal];
+    }
   }
 
    Future<void> updateGoalProgress(String id, double progress) async {

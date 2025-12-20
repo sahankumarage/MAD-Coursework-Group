@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 
 part 'goal_model.g.dart';
 
-@HiveType(typeId: 3)
+@HiveType(typeId: 5)
 class GoalModel extends HiveObject {
   @HiveField(0)
   final String id;
@@ -22,6 +22,9 @@ class GoalModel extends HiveObject {
 
   @HiveField(5)
   bool isSynced;
+  
+  @HiveField(6)
+  final String condition;
 
   GoalModel({
     required this.id,
@@ -30,11 +33,13 @@ class GoalModel extends HiveObject {
     required this.currentValue,
     this.isCompleted = false,
     this.isSynced = false,
+    this.condition = 'General',
   });
 
   factory GoalModel.create({
     required String title,
     required double targetValue,
+    String condition = 'General',
   }) {
     return GoalModel(
       id: const Uuid().v4(),
@@ -43,6 +48,7 @@ class GoalModel extends HiveObject {
       currentValue: 0.0,
       isCompleted: false,
       isSynced: false,
+      condition: condition,
     );
   }
   Map<String, dynamic> toMap() {
@@ -52,6 +58,7 @@ class GoalModel extends HiveObject {
       'targetValue': targetValue,
       'currentValue': currentValue,
       'isCompleted': isCompleted,
+      'condition': condition,
     };
   }
 
@@ -63,6 +70,7 @@ class GoalModel extends HiveObject {
       currentValue: (map['currentValue'] as num).toDouble(),
       isCompleted: map['isCompleted'] ?? false,
       isSynced: true,
+      condition: map['condition'] ?? 'General',
     );
   }
 }

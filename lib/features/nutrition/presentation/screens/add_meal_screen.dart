@@ -1,3 +1,4 @@
+import 'package:fitlife_pro/core/providers/condition_provider.dart';
 import 'package:fitlife_pro/features/nutrition/data/models/meal_model.dart';
 import 'package:fitlife_pro/features/nutrition/presentation/providers/nutrition_provider.dart';
 import 'package:flutter/material.dart';
@@ -74,10 +75,12 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
 
   void _submit() {
     if (_formKey.currentState!.validate()) {
+      final condition = ref.read(conditionProvider);
       final newMeal = MealModel.create(
         name: _nameController.text,
         calories: int.parse(_caloriesController.text),
         date: _selectedDate,
+        condition: condition,
       );
 
       ref.read(mealListProvider.notifier).addMeal(newMeal);

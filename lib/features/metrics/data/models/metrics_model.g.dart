@@ -8,7 +8,7 @@ part of 'metrics_model.dart';
 
 class MetricsModelAdapter extends TypeAdapter<MetricsModel> {
   @override
-  final int typeId = 2;
+  final int typeId = 4;
 
   @override
   MetricsModel read(BinaryReader reader) {
@@ -23,13 +23,14 @@ class MetricsModelAdapter extends TypeAdapter<MetricsModel> {
       bodyFatPercentage: fields[3] as double,
       date: fields[4] as DateTime,
       isSynced: fields[5] as bool,
+      condition: fields[6] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, MetricsModel obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -41,7 +42,9 @@ class MetricsModelAdapter extends TypeAdapter<MetricsModel> {
       ..writeByte(4)
       ..write(obj.date)
       ..writeByte(5)
-      ..write(obj.isSynced);
+      ..write(obj.isSynced)
+      ..writeByte(6)
+      ..write(obj.condition);
   }
 
   @override

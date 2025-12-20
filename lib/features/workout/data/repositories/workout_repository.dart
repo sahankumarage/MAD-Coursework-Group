@@ -7,7 +7,7 @@ import 'package:hive/hive.dart';
 class WorkoutRepository {
   final HiveService _hiveService;
   final ApiService _apiService;
-  static const String boxName = 'workouts';
+  static const String boxName = 'workouts_v2';
 
   WorkoutRepository(this._hiveService, this._apiService);
 
@@ -18,22 +18,22 @@ class WorkoutRepository {
     await _hiveService.openBox<WorkoutModel>(boxName);
   }
 
-  Future<List<WorkoutModel>> getWorkouts() async {
+  Future<List<WorkoutModel>> getWorkouts([String condition = 'General']) async {
     try {
-      // Try fetching from API
-      final data = await _apiService.get('workouts');
+      // Fetch from API with condition
+      final data = await _apiService.get('workouts?condition=$condition');
       final workouts = data.map((e) => WorkoutModel.fromMap(e)).toList();
       
-      // Update Local Cache
-      await _hiveService.clear<WorkoutModel>(boxName);
+      // Update Local Cache (Append/Update, don't clear all if filtering)
+      // Ideally we should sync better, but for now we put what we got.
       for (var w in workouts) {
         await _hiveService.put<WorkoutModel>(boxName, w.id, w);
       }
       return workouts;
     } catch (e) {
-      // Fallback to offline cache
-      print("API Error: $e. Returning offline data.");
-      return await _hiveService.getAll<WorkoutModel>(boxName);
+      print("API Error: $e. Returning offline data for $condition.");
+      final all = await _hiveService.getAll<WorkoutModel>(boxName);
+      return all.where((e) => e.condition == condition).toList();
     }
   }
 
@@ -46,6 +46,17 @@ class WorkoutRepository {
     } catch (e) {
       print("Failed to sync add to API: $e");
       // Mark as unsynced in future
+    }
+  }
+
+  Future<void> updateWorkout(WorkoutModel workout) async {
+    // Save locally first
+    await _hiveService.put<WorkoutModel>(boxName, workout.id, workout);
+
+    try {
+      await _apiService.put('workouts/${workout.id}', workout.toMap());
+    } catch (e) {
+      print("Failed to sync update to API: $e");
     }
   }
 

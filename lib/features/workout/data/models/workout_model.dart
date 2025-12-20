@@ -23,6 +23,9 @@ class WorkoutModel extends HiveObject {
   @HiveField(5)
   bool isSynced;
 
+  @HiveField(6)
+  final String condition;
+
   WorkoutModel({
     required this.id,
     required this.name,
@@ -30,6 +33,7 @@ class WorkoutModel extends HiveObject {
     required this.date,
     required this.exercises,
     this.isSynced = false,
+    this.condition = 'General',
   });
 
   factory WorkoutModel.create({
@@ -37,6 +41,7 @@ class WorkoutModel extends HiveObject {
     required int durationMinutes,
     required DateTime date,
     required List<String> exercises,
+    String condition = 'General',
   }) {
     return WorkoutModel(
       id: const Uuid().v4(),
@@ -45,6 +50,7 @@ class WorkoutModel extends HiveObject {
       date: date,
       exercises: exercises,
       isSynced: false,
+      condition: condition,
     );
   }
 
@@ -55,6 +61,7 @@ class WorkoutModel extends HiveObject {
       'durationMinutes': durationMinutes,
       'date': date.toIso8601String(),
       'exercises': exercises,
+      'condition': condition,
     };
   }
 
@@ -65,7 +72,8 @@ class WorkoutModel extends HiveObject {
       durationMinutes: map['durationMinutes'],
       date: DateTime.parse(map['date']),
       exercises: List<String>.from(map['exercises']),
-      isSynced: true, // If coming from remote, it's synced
+      isSynced: true,
+      condition: map['condition'] ?? 'General',
     );
   }
 }

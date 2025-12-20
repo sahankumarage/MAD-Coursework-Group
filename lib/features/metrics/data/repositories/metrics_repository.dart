@@ -7,7 +7,7 @@ import 'package:hive/hive.dart';
 class MetricsRepository {
   final HiveService _hiveService;
   final ApiService _apiService;
-  static const String boxName = 'metrics';
+  static const String boxName = 'metrics_v2';
 
   MetricsRepository(this._hiveService, this._apiService);
 
@@ -18,12 +18,11 @@ class MetricsRepository {
     await _hiveService.openBox<MetricsModel>(boxName);
   }
 
-  Future<List<MetricsModel>> getMetrics() async {
+  Future<List<MetricsModel>> getMetrics([String condition = 'General']) async {
     try {
-      final data = await _apiService.get('metrics');
+      final data = await _apiService.get('metrics?condition=$condition');
       final metrics = data.map((e) => MetricsModel.fromMap(e)).toList();
       
-      await _hiveService.clear<MetricsModel>(boxName);
       for (var m in metrics) {
         await _hiveService.put<MetricsModel>(boxName, m.id, m);
       }
@@ -33,6 +32,7 @@ class MetricsRepository {
     } catch (e) {
       print("API Error (Metrics): $e");
       List<MetricsModel> metrics = await _hiveService.getAll<MetricsModel>(boxName);
+      metrics = metrics.where((e) => e.condition == condition).toList();
       metrics.sort((a, b) => b.date.compareTo(a.date));
       return metrics;
     }

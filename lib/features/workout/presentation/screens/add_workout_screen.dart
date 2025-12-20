@@ -1,3 +1,4 @@
+import 'package:fitlife_pro/core/providers/condition_provider.dart';
 import 'package:fitlife_pro/features/workout/data/models/workout_model.dart';
 import 'package:fitlife_pro/features/workout/presentation/providers/workout_provider.dart';
 import 'package:flutter/material.dart';
@@ -75,11 +76,13 @@ class _AddWorkoutScreenState extends ConsumerState<AddWorkoutScreen> {
 
   void _submit() {
     if (_formKey.currentState!.validate()) {
+      final condition = ref.read(conditionProvider);
       final newWorkout = WorkoutModel.create(
         name: _nameController.text,
         durationMinutes: int.parse(_durationController.text),
         date: _selectedDate,
         exercises: [], // Keeping it simple for milestone
+        condition: condition,
       );
 
       ref.read(workoutListProvider.notifier).addWorkout(newWorkout);
