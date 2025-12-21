@@ -942,13 +942,8 @@ class _GoalListScreenState extends ConsumerState<GoalListScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title: Text(
-            "Update Progress",
-            style: TextStyle(
-              color: isDark ? Colors.white : Color(0xFF2D3748),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+        
+          
           content: TextField(
             controller: currentController,
             keyboardType: TextInputType.number,
