@@ -1,3 +1,4 @@
+import 'package:fitlife_pro/core/providers/condition_provider.dart';
 import 'package:fitlife_pro/features/metrics/data/models/metrics_model.dart';
 import 'package:fitlife_pro/features/metrics/presentation/providers/metrics_provider.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -18,12 +19,12 @@ class MetricsScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            if (metrics.isNotEmpty) _buildCurrentStatusCard(metrics.first),
+            if (metrics.isNotEmpty) _buildCurrentStatusCard(context, metrics.first),
             const SizedBox(height: 20),
             if (metrics.length >= 2) ...[
               const Text("Weight History", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
-              SizedBox(height: 200, child: _buildChart(metrics)),
+              SizedBox(height: 200, child: _buildChart(context, metrics)),
               const SizedBox(height: 20),
             ],
             const Text("History", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -55,25 +56,40 @@ class MetricsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildCurrentStatusCard(MetricsModel latest) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+  Widget _buildCurrentStatusCard(BuildContext context, MetricsModel latest) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        color: theme.colorScheme.primary, // Solid Green for Hero Card
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.primary.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(24.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
              Column(
                children: [
-                 const Text("Weight", style: TextStyle(fontSize: 16, color: Colors.grey)),
-                 Text("${latest.weight} kg", style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                 Text("Weight", style: theme.textTheme.titleMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
+                 const SizedBox(height: 8),
+                 Text("${latest.weight} kg", style: theme.textTheme.displaySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                ],
              ),
+             Container(width: 1, height: 50, color: Colors.white.withValues(alpha: 0.3)),
              Column(
                children: [
-                 const Text("BMI", style: TextStyle(fontSize: 16, color: Colors.grey)),
-                 Text(latest.bmi.toStringAsFixed(1), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.green)),
+                 Text("BMI", style: theme.textTheme.titleMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
+                 const SizedBox(height: 8),
+                 Text(latest.bmi.toStringAsFixed(1), style: theme.textTheme.displaySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                ],
              ),
           ],
@@ -82,7 +98,8 @@ class MetricsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildChart(List<MetricsModel> metrics) {
+  Widget _buildChart(BuildContext context, List<MetricsModel> metrics) {
+    final theme = Theme.of(context);
     // Sort by date ascending for chart
     final reversedList = metrics.toList().reversed.toList();
     final spots = reversedList.asMap().entries.map((e) {
@@ -91,21 +108,37 @@ class MetricsScreen extends ConsumerWidget {
 
     return LineChart(
       LineChartData(
-        gridData: const FlGridData(show: false),
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (value) => FlLine(color: Colors.grey.withValues(alpha: 0.2), strokeWidth: 1),
+        ),
         titlesData: FlTitlesData(
           bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40)),
+          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         ),
-        borderData: FlBorderData(show: true, border: Border.all(color: Colors.grey.shade300)),
+        borderData: FlBorderData(show: false),
         lineBarsData: [
           LineChartBarData(
             spots: spots,
             isCurved: true,
-            color: Colors.blueAccent,
-            barWidth: 3,
-            dotData: const FlDotData(show: true),
+            color: theme.colorScheme.primary,
+            barWidth: 4,
+            isStrokeCapRound: true,
+            dotData: const FlDotData(show: false),
+            belowBarData: BarAreaData(
+              show: true,
+              gradient: LinearGradient(
+                colors: [
+                  theme.colorScheme.primary.withValues(alpha: 0.3),
+                  theme.colorScheme.primary.withValues(alpha: 0.0),
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
           ),
         ],
       ),
@@ -146,12 +179,15 @@ class MetricsScreen extends ConsumerWidget {
                   final heightM = height / 100;
                   final bmi = weight / (heightM * heightM);
                   
+                  final condition = ref.read(conditionProvider);
+                  
                   ref.read(metricsListProvider.notifier).addMetric(
                     MetricsModel.create(
                       weight: weight,
                       bmi: bmi,
                       bodyFatPercentage: 0, // Placeholder
                       date: DateTime.now(),
+                      condition: condition,
                     )
                   );
                   Navigator.pop(context);

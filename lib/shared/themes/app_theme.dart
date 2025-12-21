@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Vibrant Green for Energy/Health
-  static const Color primarySpringGreen = Color(0xFF00E676); 
-  static const Color primaryDeepGreen = Color(0xFF00C853);
+  // Refined Health Palette
+  static const Color healthPrimary = Color(0xFF10AC84); // Jungle Green - trustworthy, natural
+  static const Color healthSecondary = Color(0xFF1DD1A1); // Wild Carribean Green - energetic
   
-  // Secondary/Accent Colors
-  static const Color accentBlue = Color(0xFF2979FF);
-  static const Color accentOrange = Color(0xFFFF9100);
-  static const Color accentPurple = Color(0xFFAA00FF);
-  static const Color accentRed = Color(0xFFFF1744);
+  static const Color healthBlue = Color(0xFF54a0ff); // Jitney Blue - calmness
+  static const Color healthOrange = Color(0xFFff9f43); // Pastel Orange - nutrition
+  static const Color healthRed = Color(0xFFff6b6b); // Pastel Red - heart/strength
+  static const Color healthMint = Color(0xFF00d2d3); // Expansion Cyan - balance
 
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryDeepGreen,
+        seedColor: healthPrimary,
         brightness: Brightness.light,
-        primary: primaryDeepGreen,
-        secondary: accentBlue,
+        primary: healthPrimary,
+        secondary: healthSecondary,
         surface: Colors.grey[50]!, // Slightly off-white for depth
       ),
       scaffoldBackgroundColor: Colors.grey[100],
@@ -40,7 +39,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryDeepGreen,
+          backgroundColor: healthPrimary,
           foregroundColor: Colors.white,
           elevation: 4,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -49,7 +48,7 @@ class AppTheme {
         ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: primaryDeepGreen,
+        backgroundColor: healthSecondary,
         foregroundColor: Colors.white,
         elevation: 6,
       ),
@@ -61,9 +60,9 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: primarySpringGreen,
+        seedColor: healthPrimary,
         brightness: Brightness.dark,
-        primary: primarySpringGreen,
+        primary: healthPrimary,
         surface: const Color(0xFF1E1E1E),
         background: const Color(0xFF121212),
       ),
@@ -85,7 +84,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primarySpringGreen,
+          backgroundColor: healthPrimary,
           foregroundColor: Colors.black,
           elevation: 4,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -94,7 +93,7 @@ class AppTheme {
         ),
       ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: primarySpringGreen,
+        backgroundColor: healthSecondary, // Used healthSecondary instead of primarySpringGreen
         foregroundColor: Colors.black,
         elevation: 6,
       ),

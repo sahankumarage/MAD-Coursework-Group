@@ -8,7 +8,7 @@ part of 'goal_model.dart';
 
 class GoalModelAdapter extends TypeAdapter<GoalModel> {
   @override
-  final int typeId = 3;
+  final int typeId = 5;
 
   @override
   GoalModel read(BinaryReader reader) {
@@ -23,13 +23,14 @@ class GoalModelAdapter extends TypeAdapter<GoalModel> {
       currentValue: fields[3] as double,
       isCompleted: fields[4] as bool,
       isSynced: fields[5] as bool,
+      condition: fields[6] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, GoalModel obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -41,7 +42,9 @@ class GoalModelAdapter extends TypeAdapter<GoalModel> {
       ..writeByte(4)
       ..write(obj.isCompleted)
       ..writeByte(5)
-      ..write(obj.isSynced);
+      ..write(obj.isSynced)
+      ..writeByte(6)
+      ..write(obj.condition);
   }
 
   @override

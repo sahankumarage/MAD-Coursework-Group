@@ -7,7 +7,7 @@ import 'package:hive/hive.dart';
 class NutritionRepository {
   final HiveService _hiveService;
   final ApiService _apiService;
-  static const String boxName = 'meals';
+  static const String boxName = 'meals_v2';
 
   NutritionRepository(this._hiveService, this._apiService);
 
@@ -18,19 +18,20 @@ class NutritionRepository {
     await _hiveService.openBox<MealModel>(boxName);
   }
 
-  Future<List<MealModel>> getMeals() async {
+  Future<List<MealModel>> getMeals([String condition = 'General']) async {
     try {
-      final data = await _apiService.get('meals');
+      final data = await _apiService.get('meals?condition=$condition');
       final meals = data.map((e) => MealModel.fromMap(e)).toList();
       
-      await _hiveService.clear<MealModel>(boxName);
+      // Update Local Cache
       for (var m in meals) {
         await _hiveService.put<MealModel>(boxName, m.id, m);
       }
       return meals;
     } catch (e) {
       print("API Error (Meals): $e");
-      return await _hiveService.getAll<MealModel>(boxName);
+      final all = await _hiveService.getAll<MealModel>(boxName);
+      return all.where((e) => e.condition == condition).toList();
     }
   }
 
@@ -40,6 +41,15 @@ class NutritionRepository {
       await _apiService.post('meals', meal.toMap());
     } catch (e) {
       print("Failed to sync add meal: $e");
+    }
+  }
+
+  Future<void> updateMeal(MealModel meal) async {
+    await _hiveService.put<MealModel>(boxName, meal.id, meal);
+    try {
+      await _apiService.put('meals/${meal.id}', meal.toMap());
+    } catch (e) {
+      print("Failed to sync update meal: $e");
     }
   }
 

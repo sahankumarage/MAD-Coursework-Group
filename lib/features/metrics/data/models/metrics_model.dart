@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 
 part 'metrics_model.g.dart';
 
-@HiveType(typeId: 2)
+@HiveType(typeId: 4)
 class MetricsModel extends HiveObject {
   @HiveField(0)
   final String id;
@@ -23,6 +23,9 @@ class MetricsModel extends HiveObject {
   @HiveField(5)
   bool isSynced;
 
+  @HiveField(6)
+  final String condition;
+
   MetricsModel({
     required this.id,
     required this.weight,
@@ -30,6 +33,7 @@ class MetricsModel extends HiveObject {
     required this.bodyFatPercentage,
     required this.date,
     this.isSynced = false,
+    this.condition = 'General',
   });
 
   factory MetricsModel.create({
@@ -37,6 +41,7 @@ class MetricsModel extends HiveObject {
     required double bmi,
     required double bodyFatPercentage,
     required DateTime date,
+    String condition = 'General',
   }) {
     return MetricsModel(
       id: const Uuid().v4(),
@@ -45,6 +50,7 @@ class MetricsModel extends HiveObject {
       bodyFatPercentage: bodyFatPercentage,
       date: date,
       isSynced: false,
+      condition: condition,
     );
   }
   Map<String, dynamic> toMap() {
@@ -54,6 +60,7 @@ class MetricsModel extends HiveObject {
       'bmi': bmi,
       'bodyFatPercentage': bodyFatPercentage,
       'date': date.toIso8601String(),
+      'condition': condition,
     };
   }
 
@@ -65,6 +72,7 @@ class MetricsModel extends HiveObject {
       bodyFatPercentage: (map['bodyFatPercentage'] as num).toDouble(),
       date: DateTime.parse(map['date']),
       isSynced: true,
+      condition: map['condition'] ?? 'General',
     );
   }
 }

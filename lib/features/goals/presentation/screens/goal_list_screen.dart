@@ -1,4 +1,5 @@
 import 'package:fitlife_pro/features/goals/data/models/goal_model.dart';
+import 'package:fitlife_pro/core/providers/condition_provider.dart';
 import 'package:fitlife_pro/features/goals/presentation/providers/goal_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,70 +10,26 @@ class GoalListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final goals = ref.watch(goalListProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Fitness Goals')),
+      appBar: AppBar(
+        title: const Text('Fitness Goals'),
+      ),
       body: goals.isEmpty
-          ? const Center(child: Text("No goals set yet."))
+          ? Center(child: Text("No goals set yet.", style: theme.textTheme.bodyLarge))
           : ListView.builder(
+              padding: const EdgeInsets.all(16),
               itemCount: goals.length,
               itemBuilder: (context, index) {
                 final goal = goals[index];
-                return Dismissible(
-                   key: Key(goal.id),
-                  background: Container(color: Colors.red),
-                  onDismissed: (_) {
-                    ref.read(goalListProvider.notifier).deleteGoal(goal.id);
-                  },
-                  child: Card(
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(goal.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                              if (goal.isCompleted) const Icon(Icons.check_circle, color: Colors.green),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          LinearProgressIndicator(
-                            value: (goal.currentValue / goal.targetValue).clamp(0.0, 1.0),
-                            backgroundColor: Colors.grey.shade200,
-                            minHeight: 10,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text("${goal.currentValue.toStringAsFixed(1)} / ${goal.targetValue}"),
-                              Text("${((goal.currentValue / goal.targetValue) * 100).clamp(0, 100).toStringAsFixed(0)}%"),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                             mainAxisAlignment: MainAxisAlignment.end,
-                             children: [
-                               TextButton(
-                                 onPressed: () => _showUpdateDialog(context, ref, goal),
-                                 child: const Text("Update Progress"),
-                               )
-                             ],
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                );
+                return _GoalCard(goal: goal, ref: ref);
               },
             ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddDialog(context, ref),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.flag),
+        label: const Text("New Goal"),
       ),
     );
   }
@@ -89,7 +46,7 @@ class GoalListScreen extends ConsumerWidget {
           content: Column(
              mainAxisSize: MainAxisSize.min,
              children: [
-               TextField(controller: titleController, decoration: const InputDecoration(labelText: "Goal Title (e.g. Lost Weight)")),
+               TextField(controller: titleController, decoration: const InputDecoration(labelText: "Goal Title")),
                TextField(controller: targetController, decoration: const InputDecoration(labelText: "Target Value"), keyboardType: TextInputType.number),
              ],
           ),
@@ -98,10 +55,12 @@ class GoalListScreen extends ConsumerWidget {
             TextButton(
               onPressed: () {
                  if (titleController.text.isNotEmpty && targetController.text.isNotEmpty) {
+                   final condition = ref.read(conditionProvider);
                    ref.read(goalListProvider.notifier).addGoal(
                      GoalModel.create(
                        title: titleController.text,
                        targetValue: double.parse(targetController.text),
+                       condition: condition,
                      )
                    );
                    Navigator.pop(context);
@@ -114,8 +73,15 @@ class GoalListScreen extends ConsumerWidget {
       },
     );
   }
+}
 
-    void _showUpdateDialog(BuildContext context, WidgetRef ref, GoalModel goal) {
+class _GoalCard extends StatelessWidget {
+  final GoalModel goal;
+  final WidgetRef ref;
+
+  const _GoalCard({required this.goal, required this.ref});
+
+  void _showUpdateDialog(BuildContext context, WidgetRef ref, GoalModel goal) {
     final currentController = TextEditingController(text: goal.currentValue.toString());
 
     showDialog(
@@ -143,6 +109,81 @@ class GoalListScreen extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final progress = (goal.currentValue / goal.targetValue).clamp(0.0, 1.0);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.cardTheme.color,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.1),
+          width: 1,
+        ),
+         boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            )
+          ]
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  goal.title, 
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)
+                ),
+              ),
+              if (goal.isCompleted) 
+                Icon(Icons.check_circle, color: theme.colorScheme.primary)
+              else 
+                Text("${(progress * 100).toInt()}%", style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          LinearProgressIndicator(
+            value: progress,
+            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
+            color: theme.colorScheme.primary, // Strict primary color
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+               Text("${goal.currentValue} / ${goal.targetValue}", style: TextStyle(color: Colors.grey)),
+               Row(
+                 children: [
+                   IconButton(
+                     icon: const Icon(Icons.edit_outlined),
+                     onPressed: () => _showUpdateDialog(context, ref, goal),
+                     tooltip: "Update Progress",
+                   ),
+                   IconButton(
+                     icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                     onPressed: () => ref.read(goalListProvider.notifier).deleteGoal(goal.id),
+                     tooltip: "Delete Goal",
+                   ),
+                 ],
+               )
+            ],
+          )
+        ],
+      ),
     );
   }
 }

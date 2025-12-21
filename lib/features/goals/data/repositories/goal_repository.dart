@@ -7,7 +7,7 @@ import 'package:hive/hive.dart';
 class GoalRepository {
   final HiveService _hiveService;
   final ApiService _apiService;
-  static const String boxName = 'goals';
+  static const String boxName = 'goals_v2';
 
   GoalRepository(this._hiveService, this._apiService);
 
@@ -18,19 +18,19 @@ class GoalRepository {
     await _hiveService.openBox<GoalModel>(boxName);
   }
 
-  Future<List<GoalModel>> getGoals() async {
+  Future<List<GoalModel>> getGoals([String condition = 'General']) async {
     try {
-      final data = await _apiService.get('goals');
+      final data = await _apiService.get('goals?condition=$condition');
       final goals = data.map((e) => GoalModel.fromMap(e)).toList();
 
-      await _hiveService.clear<GoalModel>(boxName);
       for (var g in goals) {
         await _hiveService.put<GoalModel>(boxName, g.id, g);
       }
       return goals;
     } catch (e) {
       print("API Error (Goals): $e");
-      return await _hiveService.getAll<GoalModel>(boxName);
+      final all = await _hiveService.getAll<GoalModel>(boxName);
+      return all.where((e) => e.condition == condition).toList();
     }
   }
 

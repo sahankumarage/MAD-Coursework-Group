@@ -23,13 +23,14 @@ class WorkoutModelAdapter extends TypeAdapter<WorkoutModel> {
       date: fields[3] as DateTime,
       exercises: (fields[4] as List).cast<String>(),
       isSynced: fields[5] as bool,
+      condition: fields[6] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, WorkoutModel obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -41,7 +42,9 @@ class WorkoutModelAdapter extends TypeAdapter<WorkoutModel> {
       ..writeByte(4)
       ..write(obj.exercises)
       ..writeByte(5)
-      ..write(obj.isSynced);
+      ..write(obj.isSynced)
+      ..writeByte(6)
+      ..write(obj.condition);
   }
 
   @override
