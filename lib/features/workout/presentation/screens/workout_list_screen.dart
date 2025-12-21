@@ -1,4 +1,3 @@
-import 'package:fitlife_pro/features/workout/data/models/workout_model.dart';
 import 'package:fitlife_pro/features/workout/presentation/providers/workout_provider.dart';
 import 'package:fitlife_pro/features/workout/presentation/screens/add_workout_screen.dart';
 import 'package:flutter/material.dart';

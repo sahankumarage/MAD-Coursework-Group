@@ -1,4 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:fitlife_pro/features/profile/data/models/user_profile_model.dart';
 
 class HiveService {
   static final HiveService _instance = HiveService._internal();
@@ -11,7 +12,7 @@ class HiveService {
 
   Future<void> init() async {
     await Hive.initFlutter();
-    // Register Adapters here later
+    Hive.registerAdapter(UserProfileModelAdapter());
   }
 
   Future<Box<T>> openBox<T>(String boxName) async {

@@ -34,31 +34,35 @@ class _AddWorkoutScreenState extends ConsumerState<AddWorkoutScreen> {
               ),
               TextFormField(
                 controller: _durationController,
-                decoration: const InputDecoration(labelText: "Duration (minutes)"),
+                decoration: const InputDecoration(
+                  labelText: "Duration (minutes)",
+                ),
                 keyboardType: TextInputType.number,
                 validator: (val) => val!.isEmpty ? "Enter duration" : null,
               ),
               const SizedBox(height: 16),
               Row(
                 children: [
-                   Text("Date: ${_selectedDate.toLocal().toString().split(' ')[0]}"),
-                   const Spacer(),
-                   TextButton(
-                     onPressed: () async {
-                       final date = await showDatePicker(
-                         context: context,
-                         initialDate: _selectedDate,
-                         firstDate: DateTime(2000),
-                         lastDate: DateTime(2100),
-                       );
-                       if (date != null) {
-                         setState(() {
-                           _selectedDate = date;
-                         });
-                       }
-                     },
-                     child: const Text("Pick Date"),
-                   )
+                  Text(
+                    "Date: ${_selectedDate.toLocal().toString().split(' ')[0]}",
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () async {
+                      final date = await showDatePicker(
+                        context: context,
+                        initialDate: _selectedDate,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+                      if (date != null) {
+                        setState(() {
+                          _selectedDate = date;
+                        });
+                      }
+                    },
+                    child: const Text("Pick Date"),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),

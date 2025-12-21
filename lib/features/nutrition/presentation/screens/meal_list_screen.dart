@@ -26,11 +26,18 @@ class MealListScreen extends ConsumerWidget {
                     ref.read(mealListProvider.notifier).deleteMeal(meal.id);
                   },
                   child: Card(
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     child: ListTile(
-                      title: Text(meal.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      title: Text(
+                        meal.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       subtitle: Text(
-                          "${meal.calories} KCal • ${DateFormat.yMMMd().format(meal.date)}"),
+                        "${meal.calories} KCal • ${DateFormat.yMMMd().format(meal.date)}",
+                      ),
                       trailing: const Icon(Icons.restaurant),
                     ),
                   ),
