@@ -1,7 +1,6 @@
 import 'package:fitlife_pro/features/nutrition/presentation/providers/nutrition_provider.dart';
 import 'package:fitlife_pro/features/workout/presentation/providers/workout_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 class DashboardData {
   final int workoutsCompleted;
