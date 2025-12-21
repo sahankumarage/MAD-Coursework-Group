@@ -1,4 +1,5 @@
 import 'package:fitlife_pro/core/services/hive_service.dart';
+import 'package:fitlife_pro/features/profile/presentation/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 
@@ -12,6 +13,14 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _buildSettingsCard(
+            context,
+            icon: Icons.person,
+            title: "Profile",
+            subtitle: "View and edit your profile information",
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
+          ),
+          const SizedBox(height: 16),
           _buildSettingsCard(
             context,
             icon: Icons.info_outline,
